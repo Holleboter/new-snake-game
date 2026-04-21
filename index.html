@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>贪吃蛇挑战</title>
+  <style>
+    :root {
+      --bg-a: #102033;
+      --bg-b: #071119;
+      --panel: rgba(10, 18, 28, 0.86);
+      --panel-border: rgba(255, 255, 255, 0.1);
+      --text: #f4f7f9;
+      --muted: #aec0cb;
+      --accent: #f4b54b;
+      --accent-2: #59d0c2;
+      --danger: #ff7171;
+      --good: #7ce495;
+      --stone: #8e9baa;
+      --shadow: 0 20px 55px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(89, 208, 194, 0.16), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(244, 181, 75, 0.18), transparent 24%),
+        linear-gradient(180deg, var(--bg-a), var(--bg-b));
+    }
+
+    .app {
+      width: min(1100px, 100%);
+      display: grid;
+      gap: 20px;
+      grid-template-columns: minmax(320px, 1fr) 300px;
+      align-items: start;
+    }
+
+    .board-shell,
+    .side {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .board-shell {
+      position: relative;
+      padding: 20px;
+    }
+
+    .side {
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      max-width: 720px;
+      aspect-ratio: 1;
+      border-radius: 22px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        #08131c;
+      background-size: auto, 24px 24px, 24px 24px, auto;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 20px;
+      display: grid;
+      place-items: center;
+      border-radius: 22px;
+      background: rgba(4, 10, 16, 0.62);
+      transition: opacity 220ms ease, visibility 220ms ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .menu-card {
+      width: min(90%, 460px);
+      padding: 28px;
+      border-radius: 24px;
+      background: rgba(10, 18, 28, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.05;
+      letter-spacing: 0.03em;
+    }
+
+    .sub {
+      margin-top: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .difficulty-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .difficulty {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .difficulty:hover,
+    .difficulty.selected {
+      transform: translateY(-1px);
+      border-color: rgba(244, 181, 75, 0.65);
+      background: rgba(244, 181, 75, 0.14);
+    }
+
+    .difficulty strong {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .menu-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      color: #071018;
+      background: linear-gradient(135deg, var(--accent), #ffd46f);
+      box-shadow: 0 10px 24px rgba(244, 181, 75, 0.22);
+      transition: transform 160ms ease, filter 160ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    button.secondary {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: none;
+    }
+
+    .stat-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .stat-box strong {
+      font-size: 28px;
+      color: var(--accent);
+    }
+
+    .status {
+      min-height: 72px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .status.danger {
+      color: #ffd7d7;
+      background: rgba(255, 113, 113, 0.14);
+      border: 1px solid rgba(255, 113, 113, 0.32);
+    }
+
+    .controls-panel {
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 72px);
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .ctrl {
+      height: 64px;
+      border-radius: 18px;
+      font-size: 28px;
+      padding: 0;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: none;
+    }
+
+    .ctrl[data-dir="up"] {
+      grid-column: 2;
+    }
+
+    .ctrl[data-dir="left"] {
+      grid-column: 1;
+    }
+
+    .ctrl[data-dir="down"] {
+      grid-column: 2;
+    }
+
+    .ctrl[data-dir="right"] {
+      grid-column: 3;
+    }
+
+    .tips {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .small {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    @media (max-width: 920px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="board-shell">
+      <canvas id="game" width="720" height="720" aria-label="贪吃蛇游戏画布"></canvas>
+
+      <div id="overlay" class="overlay">
+        <div class="menu-card">
+          <h1>贪吃蛇挑战</h1>
+          <p class="sub">先选择难度，再开始游戏。方向键或下面的按钮都可以控制移动，地图里还会随机出现石头障碍。</p>
+
+          <div class="difficulty-grid" id="difficultyGrid"></div>
+
+          <div class="menu-actions">
+            <button id="startBtn">开始游戏</button>
+            <button id="resumeBtn" class="secondary">继续上局</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div>
+        <h2>操作面板</h2>
+        <p class="sub">支持键盘方向键和屏幕按钮控制，适合电脑和触屏操作。</p>
+      </div>
+
+      <div class="stat-box">
+        <span>当前分数</span>
+        <strong id="score">0</strong>
+      </div>
+
+      <div class="stat-box">
+        <span>最高分</span>
+        <strong id="best">0</strong>
+      </div>
+
+      <div class="stat-box">
+        <span>当前难度</span>
+        <strong id="difficultyLabel">普通</strong>
+      </div>
+
+      <div class="stat-box">
+        <span>连击倍率</span>
+        <strong id="combo">x1</strong>
+      </div>
+
+      <div class="stat-box">
+        <span>当前阶段</span>
+        <strong id="stage">1</strong>
+      </div>
+
+      <div class="stat-box">
+        <span>当前状态</span>
+        <strong id="effectStatus">无</strong>
+      </div>
+
+      <div class="status" id="status">点击开始后进入游戏。吃到食物会增长，撞到墙外不会死，但撞到自己或石头会结束。</div>
+
+      <div class="menu-actions">
+        <button id="restartBtn">重新开始</button>
+        <button id="menuBtn" class="secondary">返回菜单</button>
+      </div>
+
+      <section class="controls-panel">
+        <h3>方向控制</h3>
+        <div class="controls-grid">
+          <button class="ctrl" data-dir="up" aria-label="向上">↑</button>
+          <button class="ctrl" data-dir="left" aria-label="向左">←</button>
+          <button class="ctrl" data-dir="down" aria-label="向下">↓</button>
+          <button class="ctrl" data-dir="right" aria-label="向右">→</button>
+        </div>
+      </section>
+
+      <ul class="tips">
+        <li>蛇会穿墙，从另一侧出现。</li>
+        <li>石头只会存在一段时间，倒计时结束后会消失。</li>
+        <li>困难模式会出现随机移动障碍物，路线变化更快。</li>
+        <li>难度越高，蛇越快，障碍刷新也更频繁。</li>
+      </ul>
+
+      <section class="controls-panel">
+        <h3>食物道具说明</h3>
+        <div class="small">
+          普通果实：+1 分<br>
+          金苹果：+2 分，适合冲高分<br>
+          冰晶果：+1 分，并让蛇短时间减速<br>
+          幻影果：+1 分，短时间可穿过石头和移动障碍
+        </div>
+      </section>
+
+      <section class="controls-panel">
+        <h3>本地排行榜</h3>
+        <div id="leaderboard" class="small">还没有记录，先开一局吧。</div>
+      </section>
+
+      <p class="small">创新玩法：地图石头会逐渐增加，后期路线会越来越紧张。</p>
+    </aside>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const overlay = document.getElementById("overlay");
+    const scoreEl = document.getElementById("score");
+    const bestEl = document.getElementById("best");
+    const comboEl = document.getElementById("combo");
+    const stageEl = document.getElementById("stage");
+    const effectStatusEl = document.getElementById("effectStatus");
+    const difficultyLabelEl = document.getElementById("difficultyLabel");
+    const statusEl = document.getElementById("status");
+    const leaderboardEl = document.getElementById("leaderboard");
+    const difficultyGrid = document.getElementById("difficultyGrid");
+    const startBtn = document.getElementById("startBtn");
+    const resumeBtn = document.getElementById("resumeBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const menuBtn = document.getElementById("menuBtn");
+    const controlButtons = [...document.querySelectorAll(".ctrl")];
+
+    const SIZE = 720;
+    const CELL = 24;
+    const COUNT = SIZE / CELL;
+    const STORAGE_KEY = "snake-web-best-score-v2";
+    const LEADERBOARD_KEY = "snake-web-leaderboard-v1";
+
+    const DIFFICULTIES = {
+      easy: {
+        name: "简单",
+        speed: 7,
+        rockEvery: 4,
+        maxRocks: 8,
+        stageEvery: 7,
+        rockLife: 14,
+        movers: 0,
+        desc: "适合熟悉玩法，节奏更宽松。"
+      },
+      normal: {
+        name: "普通",
+        speed: 10,
+        rockEvery: 3,
+        maxRocks: 14,
+        stageEvery: 6,
+        rockLife: 12,
+        movers: 0,
+        desc: "平衡模式，推荐从这里开始。"
+      },
+      hard: {
+        name: "困难",
+        speed: 13,
+        rockEvery: 2,
+        maxRocks: 20,
+        stageEvery: 5,
+        rockLife: 10,
+        movers: 2,
+        desc: "更快更刺激，石头出现更频繁。"
+      }
+    };
+
+    const SPECIAL_FOODS = {
+      normal: {
+        label: "普通果实",
+        color: "#ff8759",
+        glow: "rgba(255,179,91,0.95)"
+      },
+      gold: {
+        label: "金苹果",
+        color: "#ffd24f",
+        glow: "rgba(255,210,79,0.98)"
+      },
+      ice: {
+        label: "冰晶果",
+        color: "#7edbff",
+        glow: "rgba(126,219,255,0.95)"
+      },
+      ghost: {
+        label: "幻影果",
+        color: "#c792ff",
+        glow: "rgba(199,146,255,0.95)"
+      }
+    };
+
+    let selectedDifficulty = "normal";
+    let gameState = "menu";
+    let snake = [];
+    let direction = { x: 1, y: 0 };
+    let queuedDirection = { x: 1, y: 0 };
+    let food = { x: 10, y: 10, type: "normal" };
+    let rocks = [];
+    let score = 0;
+    let best = Number(localStorage.getItem(STORAGE_KEY) || 0);
+    let leaderboard = loadLeaderboard();
+    let moveTimer = 0;
+    let lastTime = 0;
+    let particles = [];
+    let pulse = 0;
+    let foodsEaten = 0;
+    let canResume = false;
+    let combo = 0;
+    let comboTimer = 0;
+    let stage = 1;
+    let slowTicks = 0;
+    let ghostTicks = 0;
+    let phaseBanner = "";
+    let phaseBannerTimer = 0;
+    let survivalSeconds = 0;
+    let movingObstacles = [];
+    let movingObstacleTimer = 0;
+    let moverFlash = 0;
+
+    bestEl.textContent = String(best);
+    renderLeaderboard();
+
+    function setStatus(text, danger = false) {
+      statusEl.textContent = text;
+      statusEl.classList.toggle("danger", danger);
+    }
+
+    function refreshEffectStatus() {
+      const parts = [];
+      if (slowTicks > 0) parts.push(`减速 ${slowTicks}`);
+      if (ghostTicks > 0) parts.push(`穿障 ${ghostTicks}`);
+      effectStatusEl.textContent = parts.length ? parts.join(" / ") : "无";
+    }
+
+    function loadLeaderboard() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || "[]");
+        if (!Array.isArray(raw)) return [];
+        return raw;
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveLeaderboard() {
+      localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(leaderboard));
+    }
+
+    function renderLeaderboard() {
+      if (!leaderboard.length) {
+        leaderboardEl.innerHTML = "还没有记录，先开一局吧。";
+        return;
+      }
+      leaderboardEl.innerHTML = leaderboard.map((item, index) => {
+        return `${index + 1}. ${item.score} 分 · ${item.difficulty} · 阶段 ${item.stage} · ${item.time}s`;
+      }).join("<br>");
+    }
+
+    function buildDifficultyMenu() {
+      difficultyGrid.innerHTML = "";
+      Object.entries(DIFFICULTIES).forEach(([key, config]) => {
+        const button = document.createElement("button");
+        button.className = "difficulty";
+        if (key === selectedDifficulty) button.classList.add("selected");
+        button.innerHTML = `<strong>${config.name}</strong><span>${config.desc}</span>`;
+        button.addEventListener("click", () => {
+          selectedDifficulty = key;
+          buildDifficultyMenu();
+          difficultyLabelEl.textContent = DIFFICULTIES[selectedDifficulty].name;
+          setStatus(`已选择 ${DIFFICULTIES[selectedDifficulty].name} 难度。`);
+        });
+        difficultyGrid.appendChild(button);
+      });
+      difficultyLabelEl.textContent = DIFFICULTIES[selectedDifficulty].name;
+    }
+
+    function createSnake() {
+      snake = [
+        { x: 5, y: 15 },
+        { x: 4, y: 15 },
+        { x: 3, y: 15 },
+        { x: 2, y: 15 }
+      ];
+      direction = { x: 1, y: 0 };
+      queuedDirection = { x: 1, y: 0 };
+    }
+
+    function isOccupied(x, y) {
+      return snake.some((part) => part.x === x && part.y === y)
+        || rocks.some((rock) => rock.x === x && rock.y === y)
+        || movingObstacles.some((obstacle) => obstacle.x === x && obstacle.y === y)
+        || (food.x === x && food.y === y);
+    }
+
+    function randomFreeCell() {
+      let next = null;
+      let attempts = 0;
+      while (!next && attempts < 800) {
+        const x = Math.floor(Math.random() * COUNT);
+        const y = Math.floor(Math.random() * COUNT);
+        if (!isOccupied(x, y)) {
+          next = { x, y };
+        }
+        attempts += 1;
+      }
+      return next || { x: 1, y: 1 };
+    }
+
+    function spawnFood() {
+      const cell = randomFreeCell();
+      food = {
+        ...cell,
+        type: rollFoodType()
+      };
+    }
+
+    function rollFoodType() {
+      const roll = Math.random();
+      if (roll < 0.12) return "gold";
+      if (roll < 0.2) return "ice";
+      if (roll < 0.26) return "ghost";
+      return "normal";
+    }
+
+    function spawnRock(force = false) {
+      const config = DIFFICULTIES[selectedDifficulty];
+      if (!force && rocks.length >= config.maxRocks) return;
+      const cell = randomFreeCell();
+      if (!cell) return;
+      rocks.push({
+        ...cell,
+        ttl: config.rockLife + Math.min(stage, 6)
+      });
+    }
+
+    function spawnMovingObstacle(force = false) {
+      const config = DIFFICULTIES[selectedDifficulty];
+      if (config.movers === 0) return;
+      if (!force && movingObstacles.length >= config.movers + Math.floor(stage / 3)) return;
+      const cell = randomFreeCell();
+      if (!cell) return;
+      const dirs = [
+        { x: 1, y: 0 },
+        { x: -1, y: 0 },
+        { x: 0, y: 1 },
+        { x: 0, y: -1 }
+      ];
+      movingObstacles.push({
+        ...cell,
+        dir: dirs[Math.floor(Math.random() * dirs.length)],
+        stepBuffer: 0
+      });
+    }
+
+    function resetGame() {
+      score = 0;
+      foodsEaten = 0;
+      moveTimer = 0;
+      particles = [];
+      pulse = 0;
+      rocks = [];
+      movingObstacles = [];
+      combo = 0;
+      comboTimer = 0;
+      stage = 1;
+      slowTicks = 0;
+      ghostTicks = 0;
+      survivalSeconds = 0;
+      phaseBanner = "第 1 阶段";
+      phaseBannerTimer = 1.2;
+      moverFlash = 0;
+      createSnake();
+      spawnFood();
+      if (selectedDifficulty !== "easy") {
+        spawnRock(true);
+      }
+      if (selectedDifficulty === "hard") {
+        spawnRock(true);
+        spawnMovingObstacle(true);
+        spawnMovingObstacle(true);
+      }
+      scoreEl.textContent = "0";
+      comboEl.textContent = "x1";
+      stageEl.textContent = "1";
+      effectStatusEl.textContent = "无";
+      difficultyLabelEl.textContent = DIFFICULTIES[selectedDifficulty].name;
+      setStatus("游戏开始。用方向键或右侧按钮控制蛇移动，注意特殊果实和石头。");
+    }
+
+    function startGame() {
+      gameState = "playing";
+      canResume = true;
+      overlay.classList.add("hidden");
+      resetGame();
+    }
+
+    function returnToMenu() {
+      gameState = "menu";
+      overlay.classList.remove("hidden");
+      setStatus(`当前在菜单中，已选择 ${DIFFICULTIES[selectedDifficulty].name} 难度。`);
+    }
+
+    function updateBest() {
+      if (score > best) {
+        best = score;
+        localStorage.setItem(STORAGE_KEY, String(best));
+        bestEl.textContent = String(best);
+      }
+    }
+
+    function updateLeaderboard() {
+      leaderboard.push({
+        score,
+        difficulty: DIFFICULTIES[selectedDifficulty].name,
+        stage,
+        time: Math.max(1, Math.round(survivalSeconds))
+      });
+      leaderboard.sort((a, b) => b.score - a.score || b.stage - a.stage || b.time - a.time);
+      leaderboard = leaderboard.slice(0, 5);
+      saveLeaderboard();
+      renderLeaderboard();
+    }
+
+    function emitParticles(x, y, color, count) {
+      for (let i = 0; i < count; i += 1) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 30 + Math.random() * 80;
+        particles.push({
+          x: x * CELL + CELL / 2,
+          y: y * CELL + CELL / 2,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 0.4 + Math.random() * 0.4,
+          maxLife: 0.8,
+          color
+        });
+      }
+    }
+
+    function maybeAdvanceStage() {
+      const config = DIFFICULTIES[selectedDifficulty];
+      const nextStage = 1 + Math.floor(score / config.stageEvery);
+      if (nextStage > stage) {
+        stage = nextStage;
+        stageEl.textContent = String(stage);
+        phaseBanner = `阶段 ${stage}`;
+        phaseBannerTimer = 1.6;
+        spawnRock(true);
+        if (stage % 2 === 0) {
+          spawnRock();
+        }
+        if (selectedDifficulty === "hard" && stage % 2 === 1) {
+          spawnMovingObstacle();
+        }
+        setStatus(`进入第 ${stage} 阶段，速度提升，路线更危险了。`);
+      }
+    }
+
+    function addScore(base, reasonText) {
+      const multiplier = Math.max(1, combo);
+      const gained = base * multiplier;
+      score += gained;
+      scoreEl.textContent = String(score);
+      comboEl.textContent = `x${multiplier}`;
+      setStatus(`${reasonText}，获得 ${gained} 分${multiplier > 1 ? `，连击倍率 x${multiplier}` : ""}。`);
+      updateBest();
+      maybeAdvanceStage();
+    }
+
+    function applyFoodEffect(type, nextHead) {
+      if (type === "gold") {
+        addScore(2, "吃到金苹果");
+      } else if (type === "ice") {
+        slowTicks = 12;
+        addScore(1, "吃到冰晶果，临时减速");
+      } else if (type === "ghost") {
+        ghostTicks = 10;
+        addScore(1, "吃到幻影果，短时间可穿过石头");
+      } else {
+        addScore(1, "吃到普通果实");
+      }
+      refreshEffectStatus();
+      emitParticles(nextHead.x, nextHead.y, SPECIAL_FOODS[type].color, 18);
+    }
+
+    function setDirection(next) {
+      if (next.x === -direction.x && next.y === -direction.y) return;
+      queuedDirection = next;
+    }
+
+    function stepGame() {
+      direction = queuedDirection;
+      const head = snake[0];
+      const nextHead = {
+        x: (head.x + direction.x + COUNT) % COUNT,
+        y: (head.y + direction.y + COUNT) % COUNT
+      };
+
+      const hitSnake = snake.some((part) => part.x === nextHead.x && part.y === nextHead.y);
+      const hitRock = ghostTicks > 0 ? false : rocks.some((rock) => rock.x === nextHead.x && rock.y === nextHead.y);
+      const hitMover = ghostTicks > 0 ? false : movingObstacles.some((obstacle) => obstacle.x === nextHead.x && obstacle.y === nextHead.y);
+
+      if (hitSnake || hitRock || hitMover) {
+        gameState = "over";
+        canResume = false;
+        emitParticles(nextHead.x, nextHead.y, hitRock || hitMover ? "#c7d2de" : "#ff7b7b", 26);
+        setStatus(
+          hitRock ? `撞到石头了，游戏结束。最终得分 ${score}。`
+            : hitMover ? `撞到移动障碍物了，游戏结束。最终得分 ${score}。`
+            : `撞到自己了，游戏结束。最终得分 ${score}。`,
+          true
+        );
+        updateBest();
+        updateLeaderboard();
+        overlay.classList.remove("hidden");
+        return;
+      }
+
+      snake.unshift(nextHead);
+
+      if (nextHead.x === food.x && nextHead.y === food.y) {
+        foodsEaten += 1;
+        pulse = 1;
+        const eatenType = food.type;
+        combo = Math.min(combo + 1, 5);
+        comboTimer = 4.2;
+        applyFoodEffect(eatenType, nextHead);
+        spawnFood();
+
+        const config = DIFFICULTIES[selectedDifficulty];
+        if (foodsEaten % config.rockEvery === 0) {
+          spawnRock();
+          if (selectedDifficulty === "hard" && Math.random() < 0.45) {
+            spawnMovingObstacle();
+          }
+        }
+      } else {
+        snake.pop();
+      }
+
+      if (slowTicks > 0) slowTicks -= 1;
+      if (ghostTicks > 0) ghostTicks -= 1;
+      refreshEffectStatus();
+      updateObstacleTimers();
+    }
+
+    function updateObstacleTimers() {
+      rocks = rocks
+        .map((rock) => ({ ...rock, ttl: rock.ttl - 1 }))
+        .filter((rock) => rock.ttl > 0);
+    }
+
+    function updateMovingObstacles(delta) {
+      if (gameState !== "playing" || selectedDifficulty !== "hard") return;
+      const speed = Math.max(0.14, 0.34 - Math.min(stage, 6) * 0.025);
+      movingObstacleTimer += delta;
+      if (movingObstacleTimer < speed) return;
+      movingObstacleTimer = 0;
+      moverFlash = 0.22;
+
+      movingObstacles = movingObstacles.map((obstacle) => {
+        const directions = [
+          obstacle.dir,
+          { x: obstacle.dir.y, y: obstacle.dir.x },
+          { x: -obstacle.dir.y, y: -obstacle.dir.x },
+          { x: -obstacle.dir.x, y: -obstacle.dir.y }
+        ];
+        let nextDir = directions[Math.floor(Math.random() * directions.length)];
+        if (Math.random() < 0.72) {
+          nextDir = obstacle.dir;
+        }
+        let next = {
+          x: (obstacle.x + nextDir.x + COUNT) % COUNT,
+          y: (obstacle.y + nextDir.y + COUNT) % COUNT
+        };
+
+        const blocked = snake.some((part) => part.x === next.x && part.y === next.y)
+          || rocks.some((rock) => rock.x === next.x && rock.y === next.y)
+          || movingObstacles.some((other) => other !== obstacle && other.x === next.x && other.y === next.y)
+          || (food.x === next.x && food.y === next.y);
+
+        if (blocked) {
+          nextDir = { x: -obstacle.dir.x, y: -obstacle.dir.y };
+          next = {
+            x: (obstacle.x + nextDir.x + COUNT) % COUNT,
+            y: (obstacle.y + nextDir.y + COUNT) % COUNT
+          };
+        }
+
+        const stillBlocked = snake.some((part) => part.x === next.x && part.y === next.y)
+          || rocks.some((rock) => rock.x === next.x && rock.y === next.y)
+          || movingObstacles.some((other) => other !== obstacle && other.x === next.x && other.y === next.y)
+          || (food.x === next.x && food.y === next.y);
+
+        if (stillBlocked) {
+          return obstacle;
+        }
+
+        return {
+          ...obstacle,
+          x: next.x,
+          y: next.y,
+          dir: nextDir
+        };
+      });
+
+      if (ghostTicks === 0) {
+        const head = snake[0];
+        if (movingObstacles.some((obstacle) => obstacle.x === head.x && obstacle.y === head.y)) {
+          gameState = "over";
+          canResume = false;
+          emitParticles(head.x, head.y, "#c7d2de", 26);
+          setStatus(`移动障碍物撞上了蛇头，游戏结束。最终得分 ${score}。`, true);
+          updateBest();
+          updateLeaderboard();
+          overlay.classList.remove("hidden");
+        }
+      }
+    }
+
+    function updateParticles(delta) {
+      particles = particles.filter((p) => {
+        p.life -= delta;
+        p.x += p.vx * delta;
+        p.y += p.vy * delta;
+        p.vx *= 0.98;
+        p.vy *= 0.98;
+        return p.life > 0;
+      });
+      pulse = Math.max(0, pulse - delta * 2.8);
+      moverFlash = Math.max(0, moverFlash - delta);
+      if (phaseBannerTimer > 0) phaseBannerTimer = Math.max(0, phaseBannerTimer - delta);
+      if (gameState === "playing") {
+        survivalSeconds += delta;
+        if (combo > 0) {
+          comboTimer = Math.max(0, comboTimer - delta);
+          if (comboTimer === 0) {
+            combo = 0;
+            comboEl.textContent = "x1";
+            setStatus("连击结束，重新积攒节奏吧。");
+          }
+        }
+      }
+      updateMovingObstacles(delta);
+    }
+
+    function drawRoundedRect(x, y, w, h, r, fill) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+
+    function drawBoard() {
+      ctx.clearRect(0, 0, SIZE, SIZE);
+
+      const glow = ctx.createRadialGradient(SIZE / 2, SIZE / 2, 80, SIZE / 2, SIZE / 2, SIZE / 2);
+      glow.addColorStop(0, "rgba(89,208,194,0.08)");
+      glow.addColorStop(1, "rgba(89,208,194,0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, SIZE, SIZE);
+
+      rocks.forEach((rock) => {
+        const x = rock.x * CELL;
+        const y = rock.y * CELL;
+        const warning = rock.ttl <= 3;
+        const blinkOn = Math.floor(performance.now() / 120) % 2 === 0;
+        const rockFill = ghostTicks > 0
+          ? "rgba(199,146,255,0.45)"
+          : warning && blinkOn
+            ? "rgba(255,113,113,0.92)"
+            : "rgba(142,155,170,0.92)";
+        drawRoundedRect(x + 2, y + 2, CELL - 4, CELL - 4, 7, rockFill);
+        drawRoundedRect(x + 6, y + 6, CELL - 12, CELL - 12, 5, "rgba(210,220,228,0.18)");
+        ctx.fillStyle = "rgba(9, 17, 25, 0.72)";
+        ctx.font = "700 10px 'Segoe UI'";
+        ctx.textAlign = "center";
+        ctx.fillText(String(rock.ttl), x + CELL / 2, y + CELL / 2 + 3);
+      });
+
+      movingObstacles.forEach((obstacle) => {
+        const x = obstacle.x * CELL;
+        const y = obstacle.y * CELL;
+        const moverColor = ghostTicks > 0
+          ? "rgba(199,146,255,0.55)"
+          : moverFlash > 0
+            ? "rgba(255,146,146,0.98)"
+            : "rgba(255,113,113,0.9)";
+        drawRoundedRect(x + 2, y + 2, CELL - 4, CELL - 4, 8, moverColor);
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.beginPath();
+        ctx.arc(x + CELL / 2, y + CELL / 2, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.9)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x + CELL / 2, y + CELL / 2);
+        ctx.lineTo(
+          x + CELL / 2 + obstacle.dir.x * 7,
+          y + CELL / 2 + obstacle.dir.y * 7
+        );
+        ctx.stroke();
+      });
+
+      const foodCenterX = food.x * CELL + CELL / 2;
+      const foodCenterY = food.y * CELL + CELL / 2;
+      const foodMeta = SPECIAL_FOODS[food.type];
+      const foodGlow = ctx.createRadialGradient(foodCenterX, foodCenterY, 2, foodCenterX, foodCenterY, 20 + pulse * 10);
+      foodGlow.addColorStop(0, foodMeta.glow);
+      foodGlow.addColorStop(1, "rgba(255,179,91,0)");
+      ctx.fillStyle = foodGlow;
+      ctx.fillRect(foodCenterX - 24, foodCenterY - 24, 48, 48);
+
+      ctx.fillStyle = foodMeta.color;
+      ctx.beginPath();
+      ctx.arc(foodCenterX, foodCenterY, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#77d489";
+      ctx.fillRect(foodCenterX - 2, foodCenterY - 12, 4, 8);
+
+      snake.forEach((part, index) => {
+        const x = part.x * CELL + CELL / 2;
+        const y = part.y * CELL + CELL / 2;
+        const radius = index === 0 ? 10 : Math.max(6, 9 - index * 0.18);
+        ctx.fillStyle = index === 0 ? "#ffe083" : `rgba(124, 228, 149, ${Math.max(0.35, 1 - index * 0.045)})`;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (index === 0) {
+          ctx.fillStyle = "#172130";
+          const eyeOffsetX = direction.x * 4;
+          const eyeOffsetY = direction.y * 4;
+          ctx.beginPath();
+          ctx.arc(x + eyeOffsetX - direction.y * 3, y + eyeOffsetY + direction.x * 3, 2, 0, Math.PI * 2);
+          ctx.arc(x + eyeOffsetX + direction.y * 3, y + eyeOffsetY - direction.x * 3, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      particles.forEach((p) => {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2 + (p.life / p.maxLife) * 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      if (phaseBannerTimer > 0) {
+        ctx.globalAlpha = Math.min(1, phaseBannerTimer) * 0.92;
+        ctx.fillStyle = "rgba(9, 17, 25, 0.72)";
+        ctx.fillRect(160, 320, 400, 80);
+        ctx.fillStyle = "#f4f7f9";
+        ctx.font = "700 34px 'Segoe UI'";
+        ctx.textAlign = "center";
+        ctx.fillText(phaseBanner, SIZE / 2, 370);
+        ctx.globalAlpha = 1;
+      }
+      ctx.textAlign = "start";
+    }
+
+    function gameLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const delta = (timestamp - lastTime) / 1000;
+      lastTime = timestamp;
+
+      updateParticles(delta);
+
+      if (gameState === "playing") {
+        const config = DIFFICULTIES[selectedDifficulty];
+        const stageBoost = (stage - 1) * 0.55;
+        const slowPenalty = slowTicks > 0 ? 2.2 : 0;
+        const stepDuration = 1 / Math.max(4, config.speed + stageBoost - slowPenalty);
+        moveTimer += delta;
+        while (moveTimer >= stepDuration) {
+          stepGame();
+          moveTimer -= stepDuration;
+          if (gameState !== "playing") break;
+        }
+      }
+
+      drawBoard();
+      requestAnimationFrame(gameLoop);
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setDirection({ x: 0, y: -1 });
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setDirection({ x: 0, y: 1 });
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setDirection({ x: -1, y: 0 });
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setDirection({ x: 1, y: 0 });
+      } else if (event.key === "Enter" && gameState !== "playing") {
+        startGame();
+      }
+    });
+
+    controlButtons.forEach((button) => {
+      const dir = button.dataset.dir;
+      const map = {
+        up: { x: 0, y: -1 },
+        down: { x: 0, y: 1 },
+        left: { x: -1, y: 0 },
+        right: { x: 1, y: 0 }
+      };
+      const handler = () => setDirection(map[dir]);
+      button.addEventListener("click", handler);
+      button.addEventListener("touchstart", (event) => {
+        event.preventDefault();
+        handler();
+      }, { passive: false });
+    });
+
+    startBtn.addEventListener("click", startGame);
+
+    resumeBtn.addEventListener("click", () => {
+      if (canResume && gameState === "menu") {
+        gameState = "playing";
+        overlay.classList.add("hidden");
+        setStatus(`继续游戏，当前难度为 ${DIFFICULTIES[selectedDifficulty].name}。`);
+      } else {
+        startGame();
+      }
+    });
+
+    restartBtn.addEventListener("click", startGame);
+    menuBtn.addEventListener("click", returnToMenu);
+
+    buildDifficultyMenu();
+    returnToMenu();
+    createSnake();
+    spawnFood();
+    requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>
