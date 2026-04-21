@@ -18,6 +18,7 @@
       --good: #7ce495;
       --stone: #8e9baa;
       --shadow: 0 20px 55px rgba(0, 0, 0, 0.35);
+      --board-size: 720px;
     }
 
     * {
@@ -27,6 +28,7 @@
     body {
       margin: 0;
       min-height: 100vh;
+      min-height: 100dvh;
       display: grid;
       place-items: center;
       padding: 20px;
@@ -39,11 +41,15 @@
     }
 
     .app {
-      width: min(1100px, 100%);
+      width: fit-content;
+      max-width: 100%;
       display: grid;
       gap: 20px;
-      grid-template-columns: minmax(320px, 1fr) 300px;
-      align-items: start;
+      grid-template-columns: 1fr;
+      justify-items: center;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
     }
 
     .board-shell,
@@ -58,6 +64,9 @@
     .board-shell {
       position: relative;
       padding: 20px;
+      width: calc(var(--board-size) + 40px);
+      margin: 0 auto;
+      justify-self: center;
     }
 
     .side {
@@ -68,9 +77,8 @@
 
     canvas {
       display: block;
-      width: 100%;
-      max-width: 720px;
-      aspect-ratio: 1;
+      width: var(--board-size);
+      height: var(--board-size);
       border-radius: 22px;
       background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)),
@@ -106,6 +114,161 @@
       text-align: center;
     }
 
+    .overlay-screen {
+      display: none;
+      width: 100%;
+      justify-items: center;
+    }
+
+    .overlay-screen.active {
+      display: grid;
+    }
+
+    .intro-copy {
+      margin-top: 18px;
+      text-align: left;
+      color: var(--muted);
+      line-height: 1.7;
+      display: grid;
+      gap: 10px;
+    }
+
+    .rank-list {
+      margin-top: 18px;
+      display: grid;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .rank-card {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .rank-badge {
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(244, 181, 75, 0.95), rgba(255, 221, 130, 0.85));
+      color: #071018;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .rank-badge.silver {
+      background: linear-gradient(135deg, rgba(180, 196, 210, 0.95), rgba(231, 238, 244, 0.85));
+    }
+
+    .rank-badge.bronze {
+      background: linear-gradient(135deg, rgba(205, 141, 94, 0.95), rgba(237, 189, 136, 0.85));
+    }
+
+    .rank-main {
+      color: var(--text);
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .rank-sub {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .result-card {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 18px;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .result-rank {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .result-sub {
+      margin-top: 8px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      color: #071018;
+      background: linear-gradient(135deg, #ffd46f, #ffefb0);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .result-badge.cool {
+      background: linear-gradient(135deg, #76e1d4, #c7fff5);
+    }
+
+    .intro-copy strong {
+      color: var(--text);
+    }
+
+    .overlay-title {
+      display: grid;
+      gap: 10px;
+    }
+
+    .hero-badge {
+      justify-self: center;
+      padding: 8px 14px;
+      border-radius: 999px;
+      color: #071018;
+      background: linear-gradient(135deg, #6fe3d5, #ffd46f);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hero-preview {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .hero-chip {
+      padding: 12px 10px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .hero-chip strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--text);
+      font-size: 15px;
+    }
+
     h1,
     h2,
     h3,
@@ -129,6 +292,37 @@
       display: grid;
       gap: 12px;
       margin-top: 22px;
+    }
+
+    .mode-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .mode-card {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .mode-card:hover,
+    .mode-card.selected {
+      transform: translateY(-1px);
+      border-color: rgba(109, 224, 210, 0.58);
+      background: rgba(109, 224, 210, 0.12);
+    }
+
+    .mode-card strong {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 4px;
     }
 
     .difficulty {
@@ -257,6 +451,119 @@
       grid-column: 3;
     }
 
+    .floating-hud {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      z-index: 12;
+      display: none;
+      grid-template-columns: repeat(2, minmax(0, auto));
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(8, 15, 23, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      backdrop-filter: blur(10px);
+    }
+
+    .hud-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .game-hud-top {
+      position: absolute;
+      top: 30px;
+      right: 30px;
+      z-index: 12;
+      display: none;
+      gap: 8px;
+      justify-items: end;
+    }
+
+    .game-hud-bottom {
+      position: absolute;
+      left: 30px;
+      right: 30px;
+      bottom: 28px;
+      z-index: 12;
+      display: none;
+      pointer-events: none;
+    }
+
+    .game-hud-chip,
+    .game-status-card,
+    .hud-action-btn {
+      background: rgba(8, 15, 23, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+    }
+
+    .game-hud-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .game-hud-chip span {
+      color: var(--accent);
+    }
+
+    .game-status-card {
+      max-width: 340px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 13px;
+    }
+
+    .hud-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: none;
+    }
+
+    .hud-action-btn .hud-icon {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .hud-pill strong,
+    .game-hud-chip strong {
+      color: var(--accent);
+      font-weight: 900;
+    }
+
     .tips {
       margin: 0;
       padding-left: 18px;
@@ -270,14 +577,27 @@
       font-size: 14px;
     }
 
+    .mobile-stage {
+      width: 100%;
+      display: grid;
+      place-items: center;
+    }
+
     .mobile-dock {
       display: none;
+    }
+
+    .mobile-dpad,
+    .mobile-actions {
+      display: contents;
     }
 
     @media (max-width: 920px) {
       .app {
         grid-template-columns: 1fr;
         gap: 14px;
+        justify-items: center;
+        align-items: center;
       }
 
       body {
@@ -294,6 +614,10 @@
         padding: 14px;
       }
 
+      .board-shell {
+        width: calc(var(--board-size) + 28px);
+      }
+
       canvas {
         border-radius: 18px;
       }
@@ -306,6 +630,14 @@
       .menu-card {
         width: min(94%, 420px);
         padding: 22px 18px;
+      }
+
+      .hero-preview {
+        gap: 8px;
+      }
+
+      .rank-card {
+        padding: 12px;
       }
 
       .side {
@@ -355,47 +687,102 @@
         display: none;
       }
 
+      .floating-hud {
+        display: grid;
+      }
+
+      .game-hud-top,
+      .game-hud-bottom {
+        display: block;
+      }
+
       .controls-panel.mobile-primary {
         display: none;
       }
 
-      .mobile-dock {
+      body.playing-ui .mobile-dock {
         position: fixed;
-        left: 10px;
-        right: 10px;
-        bottom: 10px;
+        left: 0;
+        right: 0;
+        bottom: max(8px, env(safe-area-inset-bottom));
         z-index: 40;
         display: block;
-        padding: 12px 14px 14px;
-        border-radius: 22px;
-        background: rgba(10, 18, 28, 0.94);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
-        backdrop-filter: blur(16px);
+        pointer-events: none;
       }
 
       .mobile-dock-title {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        color: var(--muted);
-        font-size: 13px;
-      }
-
-      .mobile-score {
-        color: var(--accent);
-        font-weight: 700;
+        display: none;
       }
 
       .mobile-dock .controls-grid {
-        grid-template-columns: repeat(3, 64px);
+        width: 100%;
+        max-width: 100%;
+        grid-template-columns: 148px 1fr 108px;
+        align-items: center;
+        gap: 10px;
+        margin-top: 0;
+        padding: 0 10px;
+      }
+
+      .mobile-dpad {
+        display: grid;
+        grid-template-columns: repeat(3, 44px);
+        grid-template-rows: repeat(3, 44px);
         gap: 8px;
-        margin-top: 10px;
+        pointer-events: auto;
+      }
+
+      .mobile-actions {
+        display: grid;
+        justify-items: end;
+        gap: 8px;
+        pointer-events: auto;
+      }
+
+      .mobile-dock .ctrl,
+      .mobile-action-btn {
+        border-radius: 16px;
+        pointer-events: auto;
+        color: var(--text);
+        background: rgba(12, 22, 32, 0.56);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(10px);
+        box-shadow: none;
       }
 
       .mobile-dock .ctrl {
-        height: 56px;
-        font-size: 24px;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        font-size: 22px;
+      }
+
+      .mobile-action-btn {
+        min-width: 88px;
+        height: 44px;
+        padding: 0 14px;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .mobile-dock .ctrl[data-dir="up"] {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .mobile-dock .ctrl[data-dir="left"] {
+        grid-column: 1;
+        grid-row: 2;
+      }
+
+      .mobile-dock .ctrl[data-dir="down"] {
+        grid-column: 2;
+        grid-row: 2;
+      }
+
+      .mobile-dock .ctrl[data-dir="right"] {
+        grid-column: 3;
+        grid-row: 2;
       }
     }
 
@@ -408,11 +795,17 @@
 
       .app {
         gap: 10px;
+        justify-items: center;
+        align-items: center;
       }
 
       .board-shell,
       .side {
         padding: 10px;
+      }
+
+      .board-shell {
+        width: calc(var(--board-size) + 20px);
       }
 
       .side {
@@ -424,151 +817,435 @@
         font-size: 30px;
       }
 
+      .hero-preview {
+        grid-template-columns: 1fr;
+      }
+
       .sub {
         font-size: 14px;
       }
 
       .mobile-dock .controls-grid {
-        grid-template-columns: repeat(3, 58px);
+        grid-template-columns: 136px 1fr 92px;
+        padding: 0 8px;
+      }
+
+      .mobile-dpad {
+        grid-template-columns: repeat(3, 40px);
+        grid-template-rows: repeat(3, 40px);
+        gap: 7px;
+      }
+
+      .mobile-dock .ctrl,
+      .mobile-action-btn {
+        height: 40px;
       }
 
       .mobile-dock .ctrl {
+        width: 40px;
+        border-radius: 14px;
+        font-size: 20px;
+      }
+
+      .mobile-action-btn {
+        min-width: 78px;
+        font-size: 14px;
+      }
+
+      .floating-hud {
+        top: 18px;
+        left: 18px;
+        gap: 6px;
+      }
+
+      .result-rank {
+        font-size: 24px;
+      }
+
+      .game-hud-top {
+        top: 18px;
+        right: 18px;
+      }
+
+      .game-hud-bottom {
+        left: 18px;
+        right: 18px;
+        bottom: 90px;
+      }
+
+      .hud-pill {
+        padding: 7px 10px;
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width: 920px) and (orientation: landscape) {
+      body {
+        padding: 8px;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        justify-items: center;
+        align-items: center;
+      }
+
+      .board-shell {
+        padding: 10px;
+      }
+
+      .side {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        max-height: calc(100vh - 16px);
+        overflow: auto;
+        padding: 12px;
+      }
+
+      .side > div:first-child,
+      .side > .status,
+      .side > .menu-actions,
+      .side > .controls-panel,
+      .side > .tips,
+      .side > .small,
+      .side > .stat-box {
+        grid-column: auto;
+      }
+
+      .side > div:first-child .sub,
+      .controls-panel.desktop-only,
+      .tips,
+      .side > .small,
+      .side > .menu-actions,
+      .controls-panel.mobile-primary {
+        display: none;
+      }
+
+      .stat-box {
+        padding: 10px 12px;
+      }
+
+      .stat-box strong {
+        font-size: 18px;
+      }
+
+      .status {
+        min-height: 0;
+        padding: 10px 12px;
+        font-size: 13px;
+      }
+
+      .floating-hud {
+        top: 14px;
+        left: 14px;
+      }
+
+      .game-hud-top {
+        top: 14px;
+        right: 14px;
+      }
+
+      .game-hud-bottom {
+        left: 14px;
+        bottom: 14px;
+        right: auto;
+      }
+
+      body.playing-ui .mobile-dock {
+        right: 16px;
+        left: auto;
+        bottom: 16px;
+        width: 172px;
+        display: block;
+      }
+
+      .mobile-dock .controls-grid {
+        grid-template-columns: repeat(3, 52px);
+        grid-template-rows: 52px 52px;
+        justify-content: end;
+        gap: 8px;
+        padding: 0;
+      }
+
+      .mobile-dock .ctrl {
+        width: 52px;
         height: 52px;
-        border-radius: 16px;
+        font-size: 20px;
+      }
+
+      .mobile-dock .ctrl[data-dir="up"] {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .mobile-dock .ctrl[data-dir="left"] {
+        grid-column: 1;
+        grid-row: 2;
+      }
+
+      .mobile-dock .ctrl[data-dir="down"] {
+        grid-column: 2;
+        grid-row: 2;
+        transform: none;
+      }
+
+      .mobile-dock .ctrl[data-dir="right"] {
+        grid-column: 3;
+        grid-row: 2;
+      }
+
+      .overlay {
+        inset: 10px;
+      }
+
+      .menu-card {
+        width: min(94%, 500px);
+        padding: 18px 16px;
+      }
+
+      .menu-card h1 {
+        font-size: 28px;
+      }
+
+      .overlay-title {
+        gap: 8px;
+      }
+
+      .sub {
+        margin-top: 6px;
+        font-size: 13px;
+      }
+
+      .hero-preview {
+        grid-template-columns: repeat(3, 1fr);
+        margin-top: 14px;
+        gap: 8px;
+      }
+
+      .hero-chip {
+        padding: 10px 8px;
+        font-size: 12px;
+      }
+
+      .rank-card {
+        grid-template-columns: 48px 1fr;
+        gap: 10px;
+      }
+
+      .rank-badge {
+        width: 48px;
+        height: 48px;
+        font-size: 18px;
+      }
+
+      .menu-actions {
+        margin-top: 16px;
+      }
+
+    }
+
+    @media (max-width: 920px) and (orientation: portrait) {
+      body.mobile-force-landscape {
+        overflow: hidden;
+        padding: 0;
+      }
+
+      body.mobile-force-landscape .mobile-stage {
+        position: fixed;
+        top: 100%;
+        left: 0;
+        width: 100vh;
+        height: 100vw;
+        transform: rotate(-90deg);
+        transform-origin: top left;
+        padding: 8px;
+        display: grid;
+        place-items: center;
+        gap: 8px;
+      }
+
+      body.mobile-force-landscape .app {
+        width: 100%;
+        height: auto;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        justify-items: center;
+        align-items: center;
+        justify-content: center;
+      }
+
+      body.mobile-force-landscape .board-shell,
+      body.mobile-force-landscape .side {
+        height: 100%;
+      }
+
+      body.mobile-force-landscape .mobile-dock {
+        position: relative;
+        display: block;
+        width: 100%;
+        pointer-events: none;
+      }
+
+      body.mobile-force-landscape .floating-hud {
+        display: grid;
       }
     }
   </style>
 </head>
 <body>
+  <div class="mobile-stage">
   <main class="app">
     <section class="board-shell">
       <canvas id="game" width="720" height="720" aria-label="贪吃蛇游戏画布"></canvas>
+      <div class="floating-hud" id="floatingHud">
+        <div class="hud-pill"><span class="hud-icon">分</span>分数 <strong id="hudScore">0</strong></div>
+        <div class="hud-pill"><span class="hud-icon">阶</span>阶段 <strong id="hudStage">1</strong></div>
+      </div>
+      <div class="game-hud-top">
+        <div class="game-hud-chip"><span class="hud-icon">难</span>难度 <strong id="hudDifficulty">普通</strong></div>
+        <div class="game-hud-chip"><span class="hud-icon">连</span>连击 <strong id="hudCombo">x1</strong></div>
+        <button class="hud-action-btn" id="hudPauseBtn" aria-label="暂停游戏"><span class="hud-icon">停</span><span id="hudPauseText">暂停</span></button>
+      </div>
+      <div class="game-hud-bottom">
+        <div class="game-status-card" id="hudStatus">注意特殊果实和障碍变化。</div>
+      </div>
 
       <div id="overlay" class="overlay">
-        <div class="menu-card">
-          <h1>贪吃蛇挑战</h1>
-          <p class="sub">先选择难度，再开始游戏。方向键或下面的按钮都可以控制移动，地图里还会随机出现石头障碍。</p>
+        <div id="startScreen" class="overlay-screen active">
+          <div class="menu-card">
+            <div class="overlay-title">
+              <div class="hero-badge">Snake Rush</div>
+              <h1>贪吃蛇挑战</h1>
+              <p class="sub">轻量闯关节奏、特殊果实、限时障碍和困难模式移动威胁，现在更适合手机单手游玩。</p>
+            </div>
+            <div class="hero-preview">
+              <div class="hero-chip"><strong>爽快节奏</strong>阶段越高越刺激</div>
+              <div class="hero-chip"><strong>特殊果实</strong>减速、穿障、双倍得分</div>
+              <div class="hero-chip"><strong>移动优化</strong>半透明悬浮方向键</div>
+            </div>
+            <div class="mode-grid" id="modeGrid"></div>
+            <div class="menu-actions">
+              <button id="startMenuBtn">进入游戏</button>
+              <button id="introBtn" class="secondary">游戏介绍</button>
+              <button id="leaderboardBtn" class="secondary">排行榜</button>
+            </div>
+          </div>
+        </div>
 
-          <div class="difficulty-grid" id="difficultyGrid"></div>
+        <div id="introScreen" class="overlay-screen">
+          <div class="menu-card">
+            <div class="overlay-title">
+              <h1>游戏介绍</h1>
+              <p class="sub">经典贪吃蛇 + 限时障碍 + 特殊果实玩法。</p>
+            </div>
+            <div class="intro-copy">
+              <div><strong>基础规则</strong>：方向键控制蛇移动，吃到果实会得分并增长，撞到自己或障碍会结束。</div>
+              <div><strong>特殊果实</strong>：金苹果双倍得分，冰晶果会短暂减速，幻影果可短时间穿过障碍。</div>
+              <div><strong>地图变化</strong>：石头只存在一段时间，困难模式还有随机移动障碍物。</div>
+            </div>
+            <div class="menu-actions">
+              <button id="backToStartBtn" class="secondary">返回</button>
+            </div>
+          </div>
+        </div>
 
-          <div class="menu-actions">
-            <button id="startBtn">开始游戏</button>
-            <button id="resumeBtn" class="secondary">继续上局</button>
+        <div id="difficultyScreen" class="overlay-screen">
+          <div class="menu-card">
+            <div class="overlay-title">
+              <h1>选择难度</h1>
+              <p class="sub">选好难度后进入游戏。游戏开始后，方向键会以半透明悬浮按钮显示在画面上。</p>
+            </div>
+            <div class="difficulty-grid" id="difficultyGrid"></div>
+            <div class="menu-actions">
+              <button id="playBtn">开始挑战</button>
+              <button id="difficultyBackBtn" class="secondary">返回</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="leaderboardScreen" class="overlay-screen">
+          <div class="menu-card">
+            <div class="overlay-title">
+              <h1>排行榜</h1>
+              <p class="sub">这里只显示当前本地最佳成绩，方便快速查看冲分目标。</p>
+            </div>
+            <div id="leaderboard" class="intro-copy"></div>
+            <div class="menu-actions">
+              <button id="leaderboardBackBtn" class="secondary">返回</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="gameOverScreen" class="overlay-screen">
+          <div class="menu-card">
+            <div class="overlay-title">
+              <h1>本局结束</h1>
+              <p id="gameOverText" class="sub">再来一局，冲击更高分。</p>
+            </div>
+            <div id="gameOverBadge"></div>
+            <div id="gameOverRank" class="intro-copy"></div>
+            <div class="menu-actions">
+              <button id="retryBtn">再来一局</button>
+              <button id="backHomeBtn" class="secondary">返回首页</button>
+            </div>
           </div>
         </div>
       </div>
     </section>
-
-    <aside class="side">
-      <div>
-        <h2>操作面板</h2>
-        <p class="sub">支持键盘方向键和屏幕按钮控制，适合电脑和触屏操作。</p>
-      </div>
-
-      <div class="stat-box">
-        <span>当前分数</span>
-        <strong id="score">0</strong>
-      </div>
-
-      <div class="stat-box">
-        <span>最高分</span>
-        <strong id="best">0</strong>
-      </div>
-
-      <div class="stat-box">
-        <span>当前难度</span>
-        <strong id="difficultyLabel">普通</strong>
-      </div>
-
-      <div class="stat-box">
-        <span>连击倍率</span>
-        <strong id="combo">x1</strong>
-      </div>
-
-      <div class="stat-box">
-        <span>当前阶段</span>
-        <strong id="stage">1</strong>
-      </div>
-
-      <div class="stat-box">
-        <span>当前状态</span>
-        <strong id="effectStatus">无</strong>
-      </div>
-
-      <div class="status" id="status">点击开始后进入游戏。吃到食物会增长，撞到墙外不会死，但撞到自己或石头会结束。</div>
-
-      <div class="menu-actions">
-        <button id="restartBtn">重新开始</button>
-        <button id="menuBtn" class="secondary">返回菜单</button>
-      </div>
-
-      <section class="controls-panel mobile-primary">
-        <h3>方向控制</h3>
-        <div class="controls-grid">
-          <button class="ctrl" data-dir="up" aria-label="向上">↑</button>
-          <button class="ctrl" data-dir="left" aria-label="向左">←</button>
-          <button class="ctrl" data-dir="down" aria-label="向下">↓</button>
-          <button class="ctrl" data-dir="right" aria-label="向右">→</button>
-        </div>
-      </section>
-
-      <ul class="tips">
-        <li>蛇会穿墙，从另一侧出现。</li>
-        <li>石头只会存在一段时间，倒计时结束后会消失。</li>
-        <li>困难模式会出现随机移动障碍物，路线变化更快。</li>
-        <li>难度越高，蛇越快，障碍刷新也更频繁。</li>
-      </ul>
-
-      <section class="controls-panel desktop-only">
-        <h3>食物道具说明</h3>
-        <div class="small">
-          普通果实：+1 分<br>
-          金苹果：+2 分，适合冲高分<br>
-          冰晶果：+1 分，并让蛇短时间减速<br>
-          幻影果：+1 分，短时间可穿过石头和移动障碍
-        </div>
-      </section>
-
-      <section class="controls-panel desktop-only">
-        <h3>本地排行榜</h3>
-        <div id="leaderboard" class="small">还没有记录，先开一局吧。</div>
-      </section>
-
-      <p class="small">创新玩法：地图石头会逐渐增加，后期路线会越来越紧张。</p>
-    </aside>
   </main>
 
   <section class="mobile-dock" aria-label="手机方向控制">
-    <div class="mobile-dock-title">
-      <span>方向控制</span>
-      <span class="mobile-score">分数 <span id="mobileScore">0</span></span>
-    </div>
     <div class="controls-grid">
-      <button class="ctrl" data-dir="up" aria-label="向上">↑</button>
-      <button class="ctrl" data-dir="left" aria-label="向左">←</button>
-      <button class="ctrl" data-dir="down" aria-label="向下">↓</button>
-      <button class="ctrl" data-dir="right" aria-label="向右">→</button>
+      <div class="mobile-dpad">
+        <button class="ctrl" data-dir="up" aria-label="向上">↑</button>
+        <button class="ctrl" data-dir="left" aria-label="向左">←</button>
+        <button class="ctrl" data-dir="down" aria-label="向下">↓</button>
+        <button class="ctrl" data-dir="right" aria-label="向右">→</button>
+      </div>
+      <div></div>
+      <div class="mobile-actions">
+        <button class="mobile-action-btn" id="pauseBtn" aria-label="暂停">暂停</button>
+        <button class="mobile-action-btn" id="homeBtn" aria-label="主页">主页</button>
+      </div>
     </div>
   </section>
+  </div>
 
   <script>
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
     const overlay = document.getElementById("overlay");
-    const scoreEl = document.getElementById("score");
-    const mobileScoreEl = document.getElementById("mobileScore");
-    const bestEl = document.getElementById("best");
-    const comboEl = document.getElementById("combo");
-    const stageEl = document.getElementById("stage");
-    const effectStatusEl = document.getElementById("effectStatus");
-    const difficultyLabelEl = document.getElementById("difficultyLabel");
-    const statusEl = document.getElementById("status");
+    const floatingHud = document.getElementById("floatingHud");
+    const hudDifficultyEl = document.getElementById("hudDifficulty");
+    const hudComboEl = document.getElementById("hudCombo");
+    const hudStatusEl = document.getElementById("hudStatus");
+    const hudPauseBtn = document.getElementById("hudPauseBtn");
+    const hudPauseText = document.getElementById("hudPauseText");
+    const startScreen = document.getElementById("startScreen");
+    const introScreen = document.getElementById("introScreen");
+    const difficultyScreen = document.getElementById("difficultyScreen");
+    const leaderboardScreen = document.getElementById("leaderboardScreen");
+    const gameOverScreen = document.getElementById("gameOverScreen");
+    const hudScoreEl = document.getElementById("hudScore");
+    const hudStageEl = document.getElementById("hudStage");
     const leaderboardEl = document.getElementById("leaderboard");
+    const gameOverRankEl = document.getElementById("gameOverRank");
     const difficultyGrid = document.getElementById("difficultyGrid");
-    const startBtn = document.getElementById("startBtn");
-    const resumeBtn = document.getElementById("resumeBtn");
-    const restartBtn = document.getElementById("restartBtn");
-    const menuBtn = document.getElementById("menuBtn");
+    const modeGrid = document.getElementById("modeGrid");
+    const startMenuBtn = document.getElementById("startMenuBtn");
+    const introBtn = document.getElementById("introBtn");
+    const leaderboardBtn = document.getElementById("leaderboardBtn");
+    const leaderboardBackBtn = document.getElementById("leaderboardBackBtn");
+    const backToStartBtn = document.getElementById("backToStartBtn");
+    const difficultyBackBtn = document.getElementById("difficultyBackBtn");
+    const playBtn = document.getElementById("playBtn");
+    const retryBtn = document.getElementById("retryBtn");
+    const backHomeBtn = document.getElementById("backHomeBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const homeBtn = document.getElementById("homeBtn");
+    const gameOverText = document.getElementById("gameOverText");
+    const gameOverBadgeEl = document.getElementById("gameOverBadge");
     const controlButtons = [...document.querySelectorAll(".ctrl")];
 
     const SIZE = 720;
@@ -576,6 +1253,17 @@
     const COUNT = SIZE / CELL;
     const STORAGE_KEY = "snake-web-best-score-v2";
     const LEADERBOARD_KEY = "snake-web-leaderboard-v1";
+
+    const MODES = {
+      endless: {
+        name: "无尽模式",
+        desc: "可穿墙，保留随机障碍和排行榜，目标是冲更高分。"
+      },
+      classic: {
+        name: "普通模式",
+        desc: "不可穿墙，无随机障碍，占满全部格子即可胜利。"
+      }
+    };
 
     const DIFFICULTIES = {
       easy: {
@@ -634,6 +1322,7 @@
     };
 
     let selectedDifficulty = "normal";
+    let selectedMode = "endless";
     let gameState = "menu";
     let snake = [];
     let direction = { x: 1, y: 0 };
@@ -648,7 +1337,6 @@
     let particles = [];
     let pulse = 0;
     let foodsEaten = 0;
-    let canResume = false;
     let combo = 0;
     let comboTimer = 0;
     let stage = 1;
@@ -660,21 +1348,106 @@
     let movingObstacles = [];
     let movingObstacleTimer = 0;
     let moverFlash = 0;
+    let overlayView = "start";
+    let paused = false;
+    let isNewBest = false;
 
-    bestEl.textContent = String(best);
-    mobileScoreEl.textContent = "0";
+    hudScoreEl.textContent = "0";
     renderLeaderboard();
 
     function setStatus(text, danger = false) {
-      statusEl.textContent = text;
-      statusEl.classList.toggle("danger", danger);
+      hudStatusEl.textContent = text;
+      hudStatusEl.classList.toggle("danger", danger);
+    }
+
+    function setOverlayView(view) {
+      overlayView = view;
+      [startScreen, introScreen, difficultyScreen, leaderboardScreen, gameOverScreen].forEach((screen) => {
+        screen.classList.remove("active");
+      });
+      if (view === "intro") {
+        introScreen.classList.add("active");
+      } else if (view === "difficulty") {
+        difficultyScreen.classList.add("active");
+      } else if (view === "leaderboard") {
+        leaderboardScreen.classList.add("active");
+      } else if (view === "gameover") {
+        gameOverScreen.classList.add("active");
+      } else {
+        startScreen.classList.add("active");
+      }
+    }
+
+    function setPlayingUI(active) {
+      document.body.classList.toggle("playing-ui", active);
+      floatingHud.style.display = active && window.innerWidth <= 920 ? "grid" : "none";
+      updatePauseButton();
+    }
+
+    function updateMobileOrientationMode() {
+      const viewport = window.visualViewport;
+      const viewportWidth = viewport ? viewport.width : window.innerWidth;
+      const viewportHeight = viewport ? viewport.height : window.innerHeight;
+      const mobile = viewportWidth <= 920;
+      const portrait = viewportHeight > viewportWidth;
+      document.body.classList.toggle("mobile-force-landscape", mobile && portrait);
+      updateBoardSize();
+    }
+
+    function updateBoardSize() {
+      const viewport = window.visualViewport;
+      const viewportWidth = viewport ? viewport.width : window.innerWidth;
+      const viewportHeight = viewport ? viewport.height : window.innerHeight;
+      const mobile = viewportWidth <= 920;
+      const forcedLandscape = document.body.classList.contains("mobile-force-landscape");
+      let boardSize = 720;
+
+      if (!mobile) {
+        boardSize = Math.min(
+          720,
+          viewportWidth - 64,
+          viewportHeight - 120
+        );
+      } else if (forcedLandscape) {
+        const landscapeWidth = viewportHeight;
+        const landscapeHeight = viewportWidth;
+        boardSize = Math.min(
+          720,
+          landscapeWidth - 28,
+          landscapeHeight - 148
+        );
+      } else if (viewportWidth > viewportHeight) {
+        boardSize = Math.min(
+          720,
+          viewportWidth - 28,
+          viewportHeight - 144
+        );
+      } else {
+        boardSize = Math.min(
+          720,
+          viewportWidth - 24,
+          viewportHeight - 192
+        );
+      }
+
+      boardSize = Math.max(240, Math.floor(boardSize));
+      document.documentElement.style.setProperty("--board-size", `${boardSize}px`);
+    }
+
+    function updatePauseButton() {
+      if (pauseBtn) {
+        pauseBtn.textContent = paused ? "继续" : "暂停";
+      }
+      if (hudPauseText) {
+        hudPauseText.textContent = paused ? "继续" : "暂停";
+      }
     }
 
     function refreshEffectStatus() {
       const parts = [];
       if (slowTicks > 0) parts.push(`减速 ${slowTicks}`);
       if (ghostTicks > 0) parts.push(`穿障 ${ghostTicks}`);
-      effectStatusEl.textContent = parts.length ? parts.join(" / ") : "无";
+      hudStatusEl.textContent = parts.length ? parts.join(" / ") : "无";
     }
 
     function loadLeaderboard() {
@@ -692,13 +1465,39 @@
     }
 
     function renderLeaderboard() {
-      if (!leaderboard.length) {
-        leaderboardEl.innerHTML = "还没有记录，先开一局吧。";
+      const endlessBoard = leaderboard.filter((item) => item.mode === "endless");
+      if (!endlessBoard.length) {
+        leaderboardEl.innerHTML = "<div class=\"result-card\"><div class=\"result-sub\">还没有记录，先开一局吧。</div></div>";
         return;
       }
-      leaderboardEl.innerHTML = leaderboard.map((item, index) => {
-        return `${index + 1}. ${item.score} 分 · ${item.difficulty} · 阶段 ${item.stage} · ${item.time}s`;
-      }).join("<br>");
+      leaderboardEl.innerHTML = `<div class="rank-list">${endlessBoard.slice(0, 3).map((item, index) => {
+        const badgeClass = index === 0 ? "" : index === 1 ? " silver" : " bronze";
+        return `
+          <div class="rank-card">
+            <div class="rank-badge${badgeClass}">${index + 1}</div>
+            <div>
+              <div class="rank-main">${item.score} 分</div>
+              <div class="rank-sub">${item.difficulty} · 阶段 ${item.stage} · ${item.time}s</div>
+            </div>
+          </div>
+        `;
+      }).join("")}</div>`;
+    }
+
+    function buildModeMenu() {
+      modeGrid.innerHTML = "";
+      Object.entries(MODES).forEach(([key, config]) => {
+        const button = document.createElement("button");
+        button.className = "mode-card";
+        if (key === selectedMode) button.classList.add("selected");
+        button.innerHTML = `<strong>${config.name}</strong><span>${config.desc}</span>`;
+        button.addEventListener("click", () => {
+          selectedMode = key;
+          buildModeMenu();
+          setStatus(`已选择 ${MODES[selectedMode].name}。`);
+        });
+        modeGrid.appendChild(button);
+      });
     }
 
     function buildDifficultyMenu() {
@@ -711,12 +1510,12 @@
         button.addEventListener("click", () => {
           selectedDifficulty = key;
           buildDifficultyMenu();
-          difficultyLabelEl.textContent = DIFFICULTIES[selectedDifficulty].name;
+          hudDifficultyEl.textContent = DIFFICULTIES[selectedDifficulty].name;
           setStatus(`已选择 ${DIFFICULTIES[selectedDifficulty].name} 难度。`);
         });
         difficultyGrid.appendChild(button);
       });
-      difficultyLabelEl.textContent = DIFFICULTIES[selectedDifficulty].name;
+      hudDifficultyEl.textContent = DIFFICULTIES[selectedDifficulty].name;
     }
 
     function createSnake() {
@@ -814,57 +1613,154 @@
       phaseBanner = "第 1 阶段";
       phaseBannerTimer = 1.2;
       moverFlash = 0;
+      paused = false;
       createSnake();
       spawnFood();
-      if (selectedDifficulty !== "easy") {
-        spawnRock(true);
+      if (selectedMode === "endless") {
+        if (selectedDifficulty !== "easy") {
+          spawnRock(true);
+        }
+        if (selectedDifficulty === "hard") {
+          spawnRock(true);
+          spawnMovingObstacle(true);
+          spawnMovingObstacle(true);
+        }
       }
-      if (selectedDifficulty === "hard") {
-        spawnRock(true);
-        spawnMovingObstacle(true);
-        spawnMovingObstacle(true);
-      }
-      scoreEl.textContent = "0";
-      mobileScoreEl.textContent = "0";
-      comboEl.textContent = "x1";
-      stageEl.textContent = "1";
-      effectStatusEl.textContent = "无";
-      difficultyLabelEl.textContent = DIFFICULTIES[selectedDifficulty].name;
-      setStatus("游戏开始。用方向键或右侧按钮控制蛇移动，注意特殊果实和石头。");
+      hudScoreEl.textContent = "0";
+      hudStageEl.textContent = "1";
+      hudComboEl.textContent = "x1";
+      hudDifficultyEl.textContent = DIFFICULTIES[selectedDifficulty].name;
+      setStatus(selectedMode === "endless"
+        ? "无尽模式开始。可穿墙，注意特殊果实和障碍。"
+        : "普通模式开始。撞墙会失败，占满全部格子即可胜利。");
+      updatePauseButton();
     }
 
     function startGame() {
       gameState = "playing";
-      canResume = true;
+      setPlayingUI(true);
       overlay.classList.add("hidden");
       resetGame();
     }
 
+    function togglePause() {
+      if (gameState !== "playing") return;
+      paused = !paused;
+      updatePauseButton();
+      setStatus(paused ? "游戏已暂停，点击继续恢复。" : "继续挑战，注意障碍变化。");
+    }
+
     function returnToMenu() {
       gameState = "menu";
+      paused = false;
+      setPlayingUI(false);
+      setOverlayView("start");
       overlay.classList.remove("hidden");
       setStatus(`当前在菜单中，已选择 ${DIFFICULTIES[selectedDifficulty].name} 难度。`);
+      updatePauseButton();
+    }
+
+    function openIntro() {
+      setPlayingUI(false);
+      overlay.classList.remove("hidden");
+      setOverlayView("intro");
+      setStatus("这里可以先看看玩法，再去选择难度。");
+    }
+
+    function openDifficultyMenu() {
+      setPlayingUI(false);
+      overlay.classList.remove("hidden");
+      setOverlayView("difficulty");
+      setStatus(`已选${MODES[selectedMode].name}，请选择难度，当前为 ${DIFFICULTIES[selectedDifficulty].name}。`);
+    }
+
+    function openLeaderboard() {
+      setPlayingUI(false);
+      overlay.classList.remove("hidden");
+      setOverlayView("leaderboard");
+      renderLeaderboard();
+    }
+
+    function openGameOver(message) {
+      setPlayingUI(false);
+      gameOverText.textContent = message;
+      overlay.classList.remove("hidden");
+      setOverlayView("gameover");
     }
 
     function updateBest() {
+      isNewBest = false;
       if (score > best) {
         best = score;
+        isNewBest = true;
         localStorage.setItem(STORAGE_KEY, String(best));
-        bestEl.textContent = String(best);
       }
     }
 
     function updateLeaderboard() {
+      if (selectedMode !== "endless") return;
       leaderboard.push({
         score,
         difficulty: DIFFICULTIES[selectedDifficulty].name,
+        mode: selectedMode,
         stage,
         time: Math.max(1, Math.round(survivalSeconds))
       });
       leaderboard.sort((a, b) => b.score - a.score || b.stage - a.stage || b.time - a.time);
-      leaderboard = leaderboard.slice(0, 5);
+      leaderboard = leaderboard.slice(0, 20);
       saveLeaderboard();
       renderLeaderboard();
+    }
+
+    function renderGameOverRanking() {
+      if (selectedMode !== "endless") {
+        gameOverBadgeEl.innerHTML = `<div class="result-badge cool">CLASSIC</div>`;
+        gameOverRankEl.innerHTML = `
+          <div class="result-card">
+            <div class="result-rank">${snake.length}/${COUNT * COUNT}</div>
+            <div class="result-sub">普通模式不参与无尽排行榜。目标是占满全部 ${COUNT * COUNT} 个格子。</div>
+          </div>
+        `;
+        return;
+      }
+      if (!leaderboard.length) {
+        gameOverRankEl.innerHTML = "<div class=\"result-card\"><div class=\"result-sub\">还没有榜单记录。</div></div>";
+        return;
+      }
+      const currentTime = Math.max(1, Math.round(survivalSeconds));
+      const endlessBoard = leaderboard.filter((item) => item.mode === "endless");
+      const rank = endlessBoard.findIndex((item) =>
+        item.score === score &&
+        item.stage === stage &&
+        item.time === currentTime &&
+        item.difficulty === DIFFICULTIES[selectedDifficulty].name &&
+        item.mode === "endless"
+      ) + 1;
+      const topCards = endlessBoard.slice(0, 3).map((item, index) => {
+        const badgeClass = index === 0 ? "" : index === 1 ? " silver" : " bronze";
+        return `
+          <div class="rank-card">
+            <div class="rank-badge${badgeClass}">${index + 1}</div>
+            <div>
+              <div class="rank-main">${item.score} 分</div>
+              <div class="rank-sub">${item.difficulty} · 阶段 ${item.stage} · ${item.time}s</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      const badgeText = isNewBest
+        ? `<div class="result-badge">NEW BEST</div>`
+        : rank > 0 && rank <= 3
+          ? `<div class="result-badge cool">TOP ${rank}</div>`
+          : `<div class="result-badge cool">KEEP GOING</div>`;
+      gameOverBadgeEl.innerHTML = badgeText;
+      gameOverRankEl.innerHTML = `
+        <div class="rank-list">${topCards}</div>
+        <div class="result-card">
+          <div class="result-rank">第 ${rank || endlessBoard.length} 名</div>
+          <div class="result-sub">这是你本局在本地排行榜中的位置。继续挑战，争取进入前三。</div>
+        </div>
+      `;
     }
 
     function emitParticles(x, y, color, count) {
@@ -884,11 +1780,12 @@
     }
 
     function maybeAdvanceStage() {
+      if (selectedMode !== "endless") return;
       const config = DIFFICULTIES[selectedDifficulty];
       const nextStage = 1 + Math.floor(score / config.stageEvery);
       if (nextStage > stage) {
         stage = nextStage;
-        stageEl.textContent = String(stage);
+        hudStageEl.textContent = String(stage);
         phaseBanner = `阶段 ${stage}`;
         phaseBannerTimer = 1.6;
         spawnRock(true);
@@ -906,9 +1803,8 @@
       const multiplier = Math.max(1, combo);
       const gained = base * multiplier;
       score += gained;
-      scoreEl.textContent = String(score);
-      mobileScoreEl.textContent = String(score);
-      comboEl.textContent = `x${multiplier}`;
+      hudScoreEl.textContent = String(score);
+      hudComboEl.textContent = `x${multiplier}`;
       setStatus(`${reasonText}，获得 ${gained} 分${multiplier > 1 ? `，连击倍率 x${multiplier}` : ""}。`);
       updateBest();
       maybeAdvanceStage();
@@ -938,18 +1834,38 @@
     function stepGame() {
       direction = queuedDirection;
       const head = snake[0];
-      const nextHead = {
-        x: (head.x + direction.x + COUNT) % COUNT,
-        y: (head.y + direction.y + COUNT) % COUNT
+      const rawNextHead = {
+        x: head.x + direction.x,
+        y: head.y + direction.y
       };
+      const hitWall = selectedMode === "classic" && (
+        rawNextHead.x < 0 ||
+        rawNextHead.x >= COUNT ||
+        rawNextHead.y < 0 ||
+        rawNextHead.y >= COUNT
+      );
+      const nextHead = selectedMode === "endless"
+        ? {
+            x: (rawNextHead.x + COUNT) % COUNT,
+            y: (rawNextHead.y + COUNT) % COUNT
+          }
+        : rawNextHead;
+
+      if (hitWall) {
+        gameState = "over";
+        emitParticles(Math.max(0, Math.min(nextHead.x, COUNT - 1)), Math.max(0, Math.min(nextHead.y, COUNT - 1)), "#ff7b7b", 26);
+        setStatus(`撞到墙了，游戏结束。最终得分 ${score}。`, true);
+        renderGameOverRanking();
+        openGameOver(`普通模式失败，当前得分 ${score}。`);
+        return;
+      }
 
       const hitSnake = snake.some((part) => part.x === nextHead.x && part.y === nextHead.y);
-      const hitRock = ghostTicks > 0 ? false : rocks.some((rock) => rock.x === nextHead.x && rock.y === nextHead.y);
-      const hitMover = ghostTicks > 0 ? false : movingObstacles.some((obstacle) => obstacle.x === nextHead.x && obstacle.y === nextHead.y);
+      const hitRock = selectedMode === "endless" && ghostTicks === 0 ? rocks.some((rock) => rock.x === nextHead.x && rock.y === nextHead.y) : false;
+      const hitMover = selectedMode === "endless" && ghostTicks === 0 ? movingObstacles.some((obstacle) => obstacle.x === nextHead.x && obstacle.y === nextHead.y) : false;
 
       if (hitSnake || hitRock || hitMover) {
         gameState = "over";
-        canResume = false;
         emitParticles(nextHead.x, nextHead.y, hitRock || hitMover ? "#c7d2de" : "#ff7b7b", 26);
         setStatus(
           hitRock ? `撞到石头了，游戏结束。最终得分 ${score}。`
@@ -959,7 +1875,8 @@
         );
         updateBest();
         updateLeaderboard();
-        overlay.classList.remove("hidden");
+        renderGameOverRanking();
+        openGameOver(`本局得分 ${score}，最高到达第 ${stage} 阶段。`);
         return;
       }
 
@@ -975,11 +1892,24 @@
         spawnFood();
 
         const config = DIFFICULTIES[selectedDifficulty];
-        if (foodsEaten % config.rockEvery === 0) {
+        if (selectedMode === "endless" && foodsEaten % config.rockEvery === 0) {
           spawnRock();
           if (selectedDifficulty === "hard" && Math.random() < 0.45) {
             spawnMovingObstacle();
           }
+        }
+
+        if (selectedMode === "classic" && snake.length >= COUNT * COUNT) {
+          gameState = "over";
+          gameOverBadgeEl.innerHTML = `<div class="result-badge">VICTORY</div>`;
+          gameOverRankEl.innerHTML = `
+            <div class="result-card">
+              <div class="result-rank">通关成功</div>
+              <div class="result-sub">你已经在普通模式下占满了全部 ${COUNT * COUNT} 个格子。</div>
+            </div>
+          `;
+          openGameOver(`普通模式胜利，最终得分 ${score}。`);
+          return;
         }
       } else {
         snake.pop();
@@ -998,7 +1928,7 @@
     }
 
     function updateMovingObstacles(delta) {
-      if (gameState !== "playing" || selectedDifficulty !== "hard") return;
+      if (selectedMode !== "endless" || gameState !== "playing" || selectedDifficulty !== "hard") return;
       const speed = Math.max(0.14, 0.34 - Math.min(stage, 6) * 0.025);
       movingObstacleTimer += delta;
       if (movingObstacleTimer < speed) return;
@@ -1055,12 +1985,12 @@
         const head = snake[0];
         if (movingObstacles.some((obstacle) => obstacle.x === head.x && obstacle.y === head.y)) {
           gameState = "over";
-          canResume = false;
           emitParticles(head.x, head.y, "#c7d2de", 26);
           setStatus(`移动障碍物撞上了蛇头，游戏结束。最终得分 ${score}。`, true);
           updateBest();
           updateLeaderboard();
-          overlay.classList.remove("hidden");
+          renderGameOverRanking();
+          openGameOver(`移动障碍物撞上了你，本局得分 ${score}。`);
         }
       }
     }
@@ -1083,7 +2013,7 @@
           comboTimer = Math.max(0, comboTimer - delta);
           if (comboTimer === 0) {
             combo = 0;
-            comboEl.textContent = "x1";
+            hudComboEl.textContent = "x1";
             setStatus("连击结束，重新积攒节奏吧。");
           }
         }
@@ -1219,7 +2149,7 @@
 
       updateParticles(delta);
 
-      if (gameState === "playing") {
+      if (gameState === "playing" && !paused) {
         const config = DIFFICULTIES[selectedDifficulty];
         const stageBoost = (stage - 1) * 0.55;
         const slowPenalty = slowTicks > 0 ? 2.2 : 0;
@@ -1250,7 +2180,14 @@
         event.preventDefault();
         setDirection({ x: 1, y: 0 });
       } else if (event.key === "Enter" && gameState !== "playing") {
-        startGame();
+        if (overlayView === "difficulty") {
+          startGame();
+        } else {
+          openDifficultyMenu();
+        }
+      } else if (event.key === " " || event.code === "Space") {
+        event.preventDefault();
+        togglePause();
       }
     });
 
@@ -1270,25 +2207,31 @@
       }, { passive: false });
     });
 
-    startBtn.addEventListener("click", startGame);
+    startMenuBtn.addEventListener("click", openDifficultyMenu);
+    introBtn.addEventListener("click", openIntro);
+    leaderboardBtn.addEventListener("click", openLeaderboard);
+    leaderboardBackBtn.addEventListener("click", returnToMenu);
+    backToStartBtn.addEventListener("click", returnToMenu);
+    difficultyBackBtn.addEventListener("click", returnToMenu);
+    playBtn.addEventListener("click", startGame);
 
-    resumeBtn.addEventListener("click", () => {
-      if (canResume && gameState === "menu") {
-        gameState = "playing";
-        overlay.classList.add("hidden");
-        setStatus(`继续游戏，当前难度为 ${DIFFICULTIES[selectedDifficulty].name}。`);
-      } else {
-        startGame();
-      }
-    });
+    retryBtn.addEventListener("click", startGame);
+    backHomeBtn.addEventListener("click", returnToMenu);
+    pauseBtn.addEventListener("click", togglePause);
+    hudPauseBtn.addEventListener("click", togglePause);
+    homeBtn.addEventListener("click", returnToMenu);
 
-    restartBtn.addEventListener("click", startGame);
-    menuBtn.addEventListener("click", returnToMenu);
-
+    buildModeMenu();
     buildDifficultyMenu();
     returnToMenu();
     createSnake();
     spawnFood();
+    updateMobileOrientationMode();
+    window.addEventListener("resize", updateMobileOrientationMode);
+    window.addEventListener("orientationchange", updateMobileOrientationMode);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", updateMobileOrientationMode);
+    }
     requestAnimationFrame(gameLoop);
   </script>
 </body>
