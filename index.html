@@ -270,9 +270,171 @@
       font-size: 14px;
     }
 
+    .mobile-dock {
+      display: none;
+    }
+
     @media (max-width: 920px) {
       .app {
         grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      body {
+        padding: 10px 10px 168px;
+      }
+
+      .board-shell,
+      .side {
+        border-radius: 22px;
+      }
+
+      .board-shell,
+      .side {
+        padding: 14px;
+      }
+
+      canvas {
+        border-radius: 18px;
+      }
+
+      .overlay {
+        inset: 14px;
+        border-radius: 18px;
+      }
+
+      .menu-card {
+        width: min(94%, 420px);
+        padding: 22px 18px;
+      }
+
+      .side {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .side > div:first-child,
+      .side > .status,
+      .side > .menu-actions,
+      .side > .controls-panel,
+      .side > .tips,
+      .side > .small {
+        grid-column: 1 / -1;
+      }
+
+      .stat-box {
+        min-width: 0;
+        padding: 12px;
+      }
+
+      .stat-box span {
+        font-size: 13px;
+      }
+
+      .stat-box strong {
+        font-size: 22px;
+      }
+
+      .status {
+        min-height: 0;
+        padding: 12px 14px;
+        font-size: 14px;
+      }
+
+      .menu-actions {
+        margin-top: 0;
+      }
+
+      .controls-panel {
+        padding: 14px;
+      }
+
+      .controls-panel.desktop-only,
+      .tips,
+      .side > .small {
+        display: none;
+      }
+
+      .controls-panel.mobile-primary {
+        display: none;
+      }
+
+      .mobile-dock {
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        z-index: 40;
+        display: block;
+        padding: 12px 14px 14px;
+        border-radius: 22px;
+        background: rgba(10, 18, 28, 0.94);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
+        backdrop-filter: blur(16px);
+      }
+
+      .mobile-dock-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .mobile-score {
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      .mobile-dock .controls-grid {
+        grid-template-columns: repeat(3, 64px);
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .mobile-dock .ctrl {
+        height: 56px;
+        font-size: 24px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding-left: 8px;
+        padding-right: 8px;
+        padding-bottom: 164px;
+      }
+
+      .app {
+        gap: 10px;
+      }
+
+      .board-shell,
+      .side {
+        padding: 10px;
+      }
+
+      .side {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .menu-card h1 {
+        font-size: 30px;
+      }
+
+      .sub {
+        font-size: 14px;
+      }
+
+      .mobile-dock .controls-grid {
+        grid-template-columns: repeat(3, 58px);
+      }
+
+      .mobile-dock .ctrl {
+        height: 52px;
+        border-radius: 16px;
       }
     }
   </style>
@@ -340,7 +502,7 @@
         <button id="menuBtn" class="secondary">返回菜单</button>
       </div>
 
-      <section class="controls-panel">
+      <section class="controls-panel mobile-primary">
         <h3>方向控制</h3>
         <div class="controls-grid">
           <button class="ctrl" data-dir="up" aria-label="向上">↑</button>
@@ -357,7 +519,7 @@
         <li>难度越高，蛇越快，障碍刷新也更频繁。</li>
       </ul>
 
-      <section class="controls-panel">
+      <section class="controls-panel desktop-only">
         <h3>食物道具说明</h3>
         <div class="small">
           普通果实：+1 分<br>
@@ -367,7 +529,7 @@
         </div>
       </section>
 
-      <section class="controls-panel">
+      <section class="controls-panel desktop-only">
         <h3>本地排行榜</h3>
         <div id="leaderboard" class="small">还没有记录，先开一局吧。</div>
       </section>
@@ -376,11 +538,25 @@
     </aside>
   </main>
 
+  <section class="mobile-dock" aria-label="手机方向控制">
+    <div class="mobile-dock-title">
+      <span>方向控制</span>
+      <span class="mobile-score">分数 <span id="mobileScore">0</span></span>
+    </div>
+    <div class="controls-grid">
+      <button class="ctrl" data-dir="up" aria-label="向上">↑</button>
+      <button class="ctrl" data-dir="left" aria-label="向左">←</button>
+      <button class="ctrl" data-dir="down" aria-label="向下">↓</button>
+      <button class="ctrl" data-dir="right" aria-label="向右">→</button>
+    </div>
+  </section>
+
   <script>
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
     const overlay = document.getElementById("overlay");
     const scoreEl = document.getElementById("score");
+    const mobileScoreEl = document.getElementById("mobileScore");
     const bestEl = document.getElementById("best");
     const comboEl = document.getElementById("combo");
     const stageEl = document.getElementById("stage");
@@ -486,6 +662,7 @@
     let moverFlash = 0;
 
     bestEl.textContent = String(best);
+    mobileScoreEl.textContent = "0";
     renderLeaderboard();
 
     function setStatus(text, danger = false) {
@@ -648,6 +825,7 @@
         spawnMovingObstacle(true);
       }
       scoreEl.textContent = "0";
+      mobileScoreEl.textContent = "0";
       comboEl.textContent = "x1";
       stageEl.textContent = "1";
       effectStatusEl.textContent = "无";
@@ -729,6 +907,7 @@
       const gained = base * multiplier;
       score += gained;
       scoreEl.textContent = String(score);
+      mobileScoreEl.textContent = String(score);
       comboEl.textContent = `x${multiplier}`;
       setStatus(`${reasonText}，获得 ${gained} 分${multiplier > 1 ? `，连击倍率 x${multiplier}` : ""}。`);
       updateBest();
